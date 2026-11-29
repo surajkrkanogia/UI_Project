@@ -1,4 +1,4 @@
-from selenium.common.exceptions import NoSuchElementException
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webelement import WebElement
 
@@ -12,10 +12,7 @@ class CartPage(BasePage):
     _CHECKOUT_BUTTON = (By.CSS_SELECTOR, '[data-test="checkout"]')
 
     def contains_item(self, name: str) -> bool:
-        return any(
-            self._get_item_name(item) == name
-            for item in self.driver.find_elements(*self._CART_ITEMS)
-        )
+        return self.wait.until(lambda _: self._contains_item(name))
 
     def checkout(self) -> CheckoutInformationPage:
         self.click(self._CHECKOUT_BUTTON)
@@ -24,3 +21,12 @@ class CartPage(BasePage):
 
     def _get_item_name(self, item: WebElement) -> str:
         return item.find_element(*self._ITEM_NAME).text
+
+    def _contains_item(self, name: str) -> bool:
+        try:
+            return any(
+                self._get_item_name(item) == name
+                for item in self.driver.find_elements(*self._CART_ITEMS)
+            )
+        except StaleElementReferenceException:
+            return False

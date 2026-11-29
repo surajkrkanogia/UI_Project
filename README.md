@@ -66,8 +66,16 @@ $env:SAUCEDEMO_PASSWORD = "secret_sauce"
 
 ## Run the tests
 
+Run headlessly by default:
+
 ```powershell
 python -m pytest
+```
+
+To display the Chrome window while the tests run:
+
+```powershell
+python -m pytest --headed
 ```
 
 Pytest is configured to write fresh Allure results to `allure-results/` on

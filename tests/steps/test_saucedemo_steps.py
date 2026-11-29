@@ -1,4 +1,4 @@
-from pytest_bdd import given, parsers, scenarios, then, when
+from pytest_bdd import given, scenarios, then, when
 
 from pages.cart_page import CartPage
 from pages.checkout_complete_page import CheckoutCompletePage
@@ -37,9 +37,9 @@ def login_as_standard_user(
     return page
 
 
-@when(parsers.parse('I add "{item_name}" to the cart'))
-def add_item_to_cart(inventory_page: InventoryPage, item_name: str) -> None:
-    inventory_page.add_item_to_cart(item_name)
+@when("I add the backpack to the cart")
+def add_backpack_to_cart(inventory_page: InventoryPage) -> None:
+    inventory_page.add_item_to_cart("Sauce Labs Backpack")
 
 
 @when("I open the cart", target_fixture="cart_page")
@@ -70,19 +70,18 @@ def finish_order(
     return checkout_overview_page.finish_order()
 
 
-@then(parsers.parse('I see the login error "{message}"'))
-def verify_login_error(login_page: LoginPage, message: str) -> None:
-    assert login_page.get_error_message() == message
+@then("I see the invalid login error")
+def verify_login_error(login_page: LoginPage) -> None:
+    assert login_page.get_error_message() == (
+        "Epic sadface: Username and password do not match any user in this service"
+    )
 
 
-@then(parsers.parse('my cart contains "{item_name}"'))
-def verify_cart_item(cart_page: CartPage, item_name: str) -> None:
-    assert cart_page.contains_item(item_name)
+@then("the cart contains the backpack")
+def verify_cart_item(cart_page: CartPage) -> None:
+    assert cart_page.contains_item("Sauce Labs Backpack")
 
 
-@then(parsers.parse('I see the order confirmation "{message}"'))
-def verify_order_confirmation(
-    checkout_complete_page: CheckoutCompletePage,
-    message: str,
-) -> None:
-    assert checkout_complete_page.get_confirmation_message() == message
+@then("I see the successful order confirmation")
+def verify_order_confirmation(checkout_complete_page: CheckoutCompletePage) -> None:
+    assert checkout_complete_page.get_confirmation_message() == "Thank you for your order!"

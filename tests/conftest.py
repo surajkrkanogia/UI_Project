@@ -19,10 +19,20 @@ def saucedemo_credentials() -> tuple[str, str]:
     )
 
 
+def pytest_addoption(parser) -> None:
+    parser.addoption(
+        "--headed",
+        action="store_true",
+        default=False,
+        help="Run browser tests with a visible Chrome window.",
+    )
+
+
 @pytest.fixture
-def driver() -> Iterator[WebDriver]:
+def driver(request: pytest.FixtureRequest) -> Iterator[WebDriver]:
     options = webdriver.ChromeOptions()
-    options.add_argument("--headless=new")
+    if not request.config.getoption("--headed"):
+        options.add_argument("--headless=new")
     options.add_argument("--window-size=1280,800")
 
     browser = webdriver.Chrome(options=options)
